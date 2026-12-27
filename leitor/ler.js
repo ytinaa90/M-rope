@@ -1,0 +1,17 @@
+// lê a foto no próprio aparelho (Tesseract), sem enviar para lugar nenhum
+(()=>{const B=new URL("./",document.currentScript.src).href,carrega=u=>new Promise((r,e)=>{const s=document.createElement("script");s.src=u;s.onload=r;s.onerror=()=>e(Error("rede"));document.head.append(s)});
+const limpa=c=>{const x=c.getContext("2d"),{width:W,height:H}=c,d=x.getImageData(0,0,W,H),p=d.data,g=new Uint8Array(W*H);for(let i=0;i<g.length;i++)g[i]=(p[i*4]*3+p[i*4+1]*6+p[i*4+2])/10;
+ // traços finos e compridos da tabela viram fundo
+ const dif=(i,s)=>{const a=g[i-3*s],b=g[i+3*s];return Math.min(a,b)-g[i]>14||g[i]-Math.max(a,b)>14},apaga=[],varre=(n,m,at,s,min)=>{for(let a=4;a<n-4;a++){let c=0,falha=0,ini=-1;for(let b=0;b<=m;b++){const ok=b<m&&dif(at(a,b),s);if(ok){if(ini<0)ini=b;c++;falha=0}else if(ini>=0&&(++falha>3||b==m)){if(b-ini>min&&c>min*.8)apaga.push([a,ini,b,s,at]);ini=-1;c=0;falha=0}}}};
+ varre(W,H,(a,b)=>b*W+a,1,H*.045+20);varre(H,W,(a,b)=>a*W+b,W,W*.12);
+ for(const[a,i,f,s,at]of apaga)for(let b=i;b<f;b++){const o=at(a,b),q=g[o-4*s]>g[o+4*s]?o-4*s:o+4*s;for(let k=-1;k<2;k++)for(let r=0;r<3;r++)p[(o+k*s)*4+r]=p[q*4+r]}
+ x.putImageData(d,0,0);
+ // faixas: espaço entre os traços horizontais compridos
+ const ys=[];for(let y=6;y<H-6;y++){let c=0;for(let x=0;x<W;x+=2){const v=g[y*W+x],a=g[(y-6)*W+x],b=g[(y+6)*W+x];if(Math.abs(a-b)<16&&(Math.min(a,b)-v>5||v-Math.max(a,b)>5))c++}if(c*2>W*.42)ys.push(y)}const Y=[];for(const y of ys)if(!Y.length||y-Y.at(-1)>H*.02)Y.push(y);if(Y.length>2){const v=Y.slice(1).map((y,i)=>y-Y[i]).sort((a,b)=>a-b),q=v[v.length>>1];if(Y[0]>q)Y.unshift(Y[0]-q);if(Y.at(-1)+q*.5<H)Y.push(Math.min(H-2,Math.round(Y.at(-1)+q)))}return Y};
+window.lerFoto=async(c,av)=>{if(!window.Tesseract)await carrega(B+"tesseract.min.js");const e=Math.min(3,Math.max(1,2000/c.width)),k=document.createElement("canvas");k.width=c.width*e;k.height=c.height*e;k.getContext("2d",{willReadFrequently:true}).drawImage(c,0,0,k.width,k.height);const Y=limpa(k);
+ const w=await Tesseract.createWorker("por",1,{workerPath:B+"worker.min.js",corePath:B,langPath:B.slice(0,-1),workerBlobURL:false,logger:m=>m.status=="recognizing text"&&av?.(m.progress)});
+ try{await w.setParameters({tessedit_pageseg_mode:"11"});const pega=data=>{const o=[];for(const b of data.blocks||[])for(const q of b.paragraphs)for(const l of q.lines)for(const v of l.words)if(v.confidence>35)if(v.text.length>4||v.confidence>70||/\d/.test(v.text))o.push({t:v.text,x:v.bbox.x0,y:v.bbox.y0,w:v.bbox.x1-v.bbox.x0,h:v.bbox.y1-v.bbox.y0});return o};let o=pega((await w.recognize(k,{},{blocks:true,text:true})).data);if(Y.length<4)return o;
+ const fx=v=>{const c=v.y+v.h/2;return Y.findIndex((y,i)=>c>y&&c<(Y[i+1]??-1))};o.forEach(v=>v.f=fx(v));const sr=/^\d{1,2}[x×X*]|^[x×X*]\d?/,tem=i=>o.some(v=>v.f==i&&sr.test(v.t));
+ // relê as faixas em que as séries não apareceram
+ const sx=o.filter(v=>v.f>=0&&/^\d{1,2}([x×X*]|$)/.test(v.t)&&v.x>k.width*.4).map(v=>v.x).sort((a,b)=>a-b),X=sx.length>1?sx[sx.length>>1]-k.width*.02:0;
+ if(X&&Y.filter((_,i)=>tem(i)).length>1)for(const m of["7","6"]){await w.setParameters({tessedit_pageseg_mode:m});for(let i=0;i<Y.length-1;i++)if(!tem(i)&&o.some(v=>v.f==i)){const n=pega((await w.recognize(k,{rectangle:{left:Math.round(X),top:Y[i]+10,width:Math.round(k.width*.985-X),height:Y[i+1]-Y[i]-20}},{blocks:true,text:true})).data);n.forEach(v=>v.f=i);if(n.some(v=>sr.test(v.t)))o=o.filter(v=>v.f!=i||v.x+v.w<X).concat(n)}}return o}finally{w.terminate()}}})();
