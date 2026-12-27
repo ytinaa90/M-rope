@@ -1,0 +1,19 @@
+name: Assinar atalho
+on:
+  push:
+    branches: [atalho-iphone]
+    paths: ['atalho/origem.shortcut', '.github/workflows/assinar.yml']
+permissions:
+  contents: write
+jobs:
+  assinar:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          shortcuts sign --mode anyone --input atalho/origem.shortcut --output "atalho/Merope foco.shortcut"
+          ls -l atalho; head -c 4 "atalho/Merope foco.shortcut"
+      - run: |
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git add atalho; git commit -m "Atalho assinado"; git push
