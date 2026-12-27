@@ -1,0 +1,3 @@
+Vozes geradas por computador para o Mérope.
+Inglês, espanhol, francês, italiano e coreano: Supertonic 3 (Supertone), via sherpa-onnx.
+Mandarim: Matcha-TTS icefall zh-baker (corpus Baker/BZNSYP, uso não comercial), via sherpa-onnx, com alguns áudios de Kokoro (Apache 2.0).
