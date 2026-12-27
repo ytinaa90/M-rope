@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#4d2169">
+<title>Mérope</title><meta name="apple-mobile-web-app-title" content="Mérope"><link rel="apple-touch-icon" href="../icone-180.png"><link rel="icon" href="../icone-192.png">
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(#4d2169,#a83f85) fixed;color:#fff;font:18px/1.5 -apple-system,system-ui,sans-serif;padding:32px 20px}main{max-width:460px;margin:auto}img{width:96px;border-radius:22px;display:block;border:1px solid #ffffff55}h1{font-size:30px;line-height:1.2;margin:20px 0 8px}ol{padding-left:24px}li{margin-bottom:10px}a,button{display:block;width:100%;min-height:52px;padding:13px 18px;border-radius:26px;font:inherit;font-weight:700;text-align:center;text-decoration:none;margin-top:12px;border:2px solid #fff;background:none;color:#fff}a{background:#ffe3ec;border-color:#ffe3ec;color:#4d1a45}[hidden]{display:none}</style></head>
+<body><main><img src="../icone-192.png" alt="Ícone da Mérope"><h1 id="t">Coloque a Mérope na sua tela</h1>
+<div id="p"><ol><li>No Safari, toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer <b>Abrir como App da Web</b>, desligue.</li><li>Toque em <b>Adicionar</b>.</li><li>Volte aqui e toque em <b>Já coloquei</b>.</li></ol><button id="j">Já coloquei</button><a id="a">Abrir a Mérope</a></div>
+<p id="e" hidden>Este endereço está incompleto. Abra de novo o link que você recebeu.</p></main>
+<script>
+// O endereço da página pessoal vem depois do # e não fica guardado no site. Só abre páginas do Claude.
+const c=location.hash.slice(1),ok=/^[A-Za-z0-9-]{16,64}$/.test(c),u="https://claude.ai/artifact/"+c,k="merope-abrir",$=i=>document.getElementById(i);
+let f="";try{f=localStorage.getItem(k)}catch{}
+if(!ok){$("p").hidden=true;$("e").hidden=false;$("t").textContent="Mérope"}
+else{$("a").href=u;if(f===c)location.replace(u)}
+$("j").onclick=()=>{try{localStorage.setItem(k,c)}catch{}$("j").textContent="Pronto! Agora use o ícone";$("j").disabled=true};
+</script></body></html>
