@@ -3,13 +3,17 @@
 @media(prefers-color-scheme:dark){:root{--f:#22101c;--t:#ffe4ee;--c:#341a2b;--b:#ff9cc6;--s:#e3b6cc}}
 *{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:18px/1.5 -apple-system,system-ui,sans-serif}main{max-width:480px;margin:auto;padding:32px 20px 60px}h1{font-size:28px;line-height:1.2;margin:0 0 8px}.k{background:var(--c);border-radius:20px;padding:20px;margin-top:16px}h2{font-size:20px;margin:0 0 6px}p{margin:0 0 12px;overflow-wrap:anywhere}.s{color:var(--s);font-size:16px}
 .b{display:flex;min-height:52px;align-items:center;justify-content:center;border-radius:26px;background:var(--b);color:var(--f);font-weight:700;text-decoration:none;padding:8px 20px;text-align:center;cursor:pointer}.o{background:none;color:var(--b);border:2px solid var(--b);margin-top:12px}input{position:absolute;opacity:0;width:1px;height:1px}input:focus-visible+.b{outline:3px solid var(--t);outline-offset:3px}[hidden]{display:none!important}</style></head><body><main>
-<h1>Mérope no calendário</h1><p>Abra esta página no Safari. O arquivo é lido só neste celular e não é enviado a ninguém.</p>
-<div class="k"><h2>1. Escolha o arquivo</h2><p>Toque no botão, depois em Escolher Arquivos, e selecione merope-remedios.</p><input type="file" id="f"><label class="b" for="f">Escolher arquivo</label><p id="m" role="status" style="margin:12px 0 0"></p></div>
-<div class="k" id="d" hidden><h2>2. Abra no calendário</h2><p>Quando aparecer a lista, toque em Adicionar Tudo e escolha Pessoal.</p><a class="b" id="a">Abrir no calendário</a><a class="b o" id="a2">Não abriu? Tentar de outro jeito</a></div>
-<p class="s" style="margin-top:20px">Adicione uma vez só, para os eventos não se repetirem.</p></main><script>
-const $=i=>document.getElementById(i);let u="";
-$("f").onchange=async()=>{const f=$("f").files[0];$("d").hidden=true;if(!f)return;const t=await f.text().catch(()=>"");const n=(t.match(/^BEGIN:VEVENT/gm)||[]).length;
-if(!/^\uFEFF?BEGIN:VCALENDAR/.test(t)||!n){$("m").textContent="Este não é o arquivo da Mérope. Procure por merope-remedios.";return}
+<h1>Mérope no calendário</h1><p>Seus horários são lidos só neste celular e não são enviados a ninguém.</p>
+<div class="k" id="e"><h2>Escolha o arquivo</h2><p>Toque no botão, depois em Escolher Arquivos, e selecione o arquivo da Mérope.</p><input type="file" id="f"><label class="b" for="f">Escolher arquivo</label></div><p id="m" role="status" style="margin:16px 0 0"></p>
+<div class="k" id="d" hidden><h2>Tudo pronto</h2><p id="i">Toque no botão abaixo, depois em Adicionar Tudo, e escolha o seu calendário.</p><a class="b" id="a">Abrir no calendário</a><a class="b o" id="a2">Não abriu? Tentar de outro jeito</a></div>
+<p class="s" style="margin-top:20px">Adicione uma vez só, para os eventos não se repetirem. No iPhone, use o Safari.</p></main><script>
+const $=i=>document.getElementById(i),ios=/iPhone|iPad|Macintosh/.test(navigator.userAgent);let u="";
+const abre=t=>{const n=(t.match(/^BEGIN:VEVENT/gm)||[]).length;$("d").hidden=true;if(!/^\uFEFF?BEGIN:VCALENDAR/.test(t)||!n)return false;
 if(u)URL.revokeObjectURL(u);u=URL.createObjectURL(new Blob([t],{type:"text/calendar;charset=utf-8"}));$("a").href=u;$("a2").href="data:text/calendar;charset=utf-8,"+encodeURIComponent(t);
-$("m").textContent=n+(n==1?" horário encontrado.":" horários encontrados.");$("d").hidden=false;$("d").scrollIntoView({behavior:"smooth",block:"center"})};
+if(!ios){$("a").download="merope.ics";$("a2").hidden=true;$("i").textContent="Toque no botão abaixo, abra o arquivo baixado e confirme no app de calendário."}
+$("m").textContent=n+(n==1?" horário encontrado.":" horários encontrados.");$("d").hidden=false;return true};
+$("f").onchange=async()=>{const f=$("f").files[0];if(!f)return;if(!abre(await f.text().catch(()=>"")))$("m").textContent="Este não é o arquivo da Mérope. Escolha outro."};
+const link=async()=>{const h=location.hash.slice(1);if(!h)return;history.replaceState(null,"",location.pathname);try{const q=atob(h.slice(1).replace(/-/g,"+").replace(/_/g,"/")),b=Uint8Array.from(q,c=>c.charCodeAt(0));
+const t=h[0]=="d"?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text():new TextDecoder().decode(b);if(!abre(t))throw 0;$("e").hidden=true}catch{$("m").textContent="Não consegui ler o link. Volte à Mérope e copie de novo, ou escolha o arquivo."}};
+addEventListener("hashchange",link);link();
 </script></body></html>
