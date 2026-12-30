@@ -8,3 +8,8 @@ self.addEventListener("fetch", e => {
     return r;
   }).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || (await caches.match("./")) || Response.error()));
 });
+// tocar no aviso abre a Mérope
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => l[0] ? l[0].focus() : self.clients.openWindow("./")));
+});
